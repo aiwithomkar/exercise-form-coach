@@ -2,7 +2,11 @@
 
 Browser-based exercise coaching with MediaPipe pose landmarks, rep counting and spoken feedback.
 
-Choose an exercise and allow camera access on localhost. The coach processes pose landmarks in the browser, measures joint angles and gives visual and spoken cues as you move. Built for the OpenAI-hosted AI Engineers Day at Mumbai Tech Week.
+![Exercise picker and camera controls in the browser](docs/overview.png)
+
+## Try one set
+
+Choose an exercise, enable the camera on localhost and move through one repetition. The feedback panel reflects the pose landmarks and the counter advances when the movement completes. The tests replay the counter logic without a webcam.
 
 ## Run locally
 
@@ -22,5 +26,6 @@ First use requires internet access to download the MediaPipe runtime and model. 
 ## Verify
 
 ```sh
+npm test
 npm run build
 ```
