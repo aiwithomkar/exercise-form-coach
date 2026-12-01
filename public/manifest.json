@@ -1,0 +1,18 @@
+{
+  "name": "AI Exercise Form Coach",
+  "short_name": "FormCoach",
+  "description": "Real-time AI-powered exercise form checking with pose detection and voice feedback",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0f",
+  "theme_color": "#00ff88",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

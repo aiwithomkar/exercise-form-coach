@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Exercise Form Coach</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/main.css">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#00ff88">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+  <!-- Loading overlay -->
+  <div id="loading-overlay" class="loading-overlay hidden">
+    <div class="spinner"></div>
+    <p class="loading-text">Loading AI Model...</p>
+  </div>
+
+  <!-- Not supported screen -->
+  <div id="not-supported-screen" class="not-supported" hidden>
+    <div class="not-supported-icon">&#9888;</div>
+    <h2>Browser Not Supported</h2>
+    <p>Your browser doesn't support camera access or WebGL, which are required for pose detection.</p>
+    <p class="not-supported-hint">Please use a modern browser like Chrome, Edge, or Safari with camera permissions enabled.</p>
+  </div>
+
+  <div id="app">
+    <!-- Setup Screen -->
+    <div id="setup-screen" class="screen active">
+      <div class="setup-container">
+        <div class="badge">AI-Powered</div>
+        <h1>Exercise <span class="accent">Form Coach</span></h1>
+        <p class="subtitle">Real-time pose detection with voice feedback</p>
+        <div id="streak-display" class="streak-display" hidden></div>
+
+        <!-- Exercise picker -->
+        <div class="exercise-picker">
+          <button class="ex-btn active" data-ex="squat">Squat</button>
+          <button class="ex-btn" data-ex="pushup">Push-up</button>
+          <button class="ex-btn" data-ex="plank">Plank</button>
+        </div>
+
+        <!-- Personal records -->
+        <div id="records-grid" class="records-grid" hidden></div>
+
+        <!-- Exercise-specific camera tip -->
+        <p class="setup-tip" id="camera-tip">Stand sideways, 6-8 feet from camera</p>
+
+        <!-- Camera preview -->
+        <div id="setup-preview" class="setup-preview" hidden>
+          <video id="setup-video" autoplay playsinline muted></video>
+        </div>
+
+        <!-- Readiness checks -->
+        <div id="setup-checks" class="setup-checks" hidden>
+          <div class="check-row" id="check-camera"><span class="check-icon">—</span> Camera connected</div>
+          <div class="check-row" id="check-body"><span class="check-icon">—</span> Full body visible</div>
+          <div class="check-row" id="check-distance"><span class="check-icon">—</span> Good distance</div>
+        </div>
+
+        <!-- Tip (dynamic tip is above in exercise picker section) -->
+
+        <!-- Gesture prompt (shown when all checks pass) -->
+        <div id="gesture-prompt" class="gesture-prompt" hidden>
+          <div class="gesture-icon">🙋</div>
+          <p>Raise your hand to start</p>
+          <div class="gesture-progress" id="gesture-progress"></div>
+        </div>
+
+        <!-- Buttons -->
+        <div id="fallback-notice" class="fallback-notice" hidden>
+          Private browsing detected — workout history won't persist after closing this tab.
+        </div>
+
+        <button id="setup-allow-btn" class="btn btn-primary">Allow Camera</button>
+        <button id="setup-start-btn" class="btn btn-primary" hidden disabled>Start Workout</button>
+        <p id="setup-hint" class="hint">We need your camera to track your body. Nothing is recorded.</p>
+      </div>
+    </div>
+
+    <!-- Workout Screen -->
+    <div id="workout-screen" class="screen">
+      <div class="video-container">
+        <video id="video" autoplay playsinline muted></video>
+        <canvas id="canvas"></canvas>
+        <div class="scanlines"></div>
+
+        <!-- Floating panels -->
+        <div class="float-panel fp-reps">
+          <div class="fp-label" id="rep-label">Reps</div>
+          <div class="fp-value" id="rep-count">0</div>
+        </div>
+        <div class="float-panel fp-score">
+          <div class="fp-label">Score</div>
+          <div class="fp-value" id="form-score">--</div>
+        </div>
+        <div class="float-panel fp-phase">
+          <div class="fp-label">Phase</div>
+          <div class="fp-value" id="phase-label">STANDING</div>
+        </div>
+        <div class="float-panel fp-fps">
+          <div class="fp-label">FPS</div>
+          <div class="fp-value" id="fps-display">--</div>
+        </div>
+        <div class="float-panel fp-feedback" id="feedback-panel" hidden>
+          <div class="fp-label">Form</div>
+          <div class="fp-value" id="feedback-text"></div>
+        </div>
+
+        <!-- Countdown overlay -->
+        <div id="countdown-overlay" class="countdown-overlay" hidden>
+          <div id="countdown-number" class="countdown-number">3</div>
+        </div>
+
+        <!-- Pause overlay -->
+        <div id="pause-overlay" class="pause-overlay" hidden>
+          <div class="pause-text">PAUSED</div>
+          <p class="pause-hint">Press Space to resume</p>
+        </div>
+
+        <!-- Control bar -->
+        <div id="control-bar" class="control-bar">
+          <button id="ctrl-pause" class="ctrl-btn">Pause</button>
+          <button id="ctrl-stop" class="ctrl-btn ctrl-danger">Stop</button>
+          <button id="ctrl-mute" class="ctrl-btn">Mute</button>
+          <button id="ctrl-fullscreen" class="ctrl-btn">Fullscreen</button>
+          <button id="ctrl-voice" class="ctrl-btn" hidden>Voice Off</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary Screen -->
+    <div id="summary-screen" class="screen">
+      <div class="summary-container">
+        <h2>Workout <span class="accent">Complete</span></h2>
+
+        <div class="summary-metrics">
+          <div class="metric-card">
+            <div class="metric-label">Total Reps</div>
+            <div class="metric-value" id="sum-reps">0</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Avg Score</div>
+            <div class="metric-value" id="sum-score">--</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Duration</div>
+            <div class="metric-value" id="sum-duration">00:00</div>
+          </div>
+        </div>
+
+        <div class="summary-chart-section">
+          <div class="chart-label">Rep-by-Rep Scores</div>
+          <div id="summary-chart" class="summary-chart"></div>
+        </div>
+
+        <div class="summary-issues" id="summary-issues"></div>
+
+        <div id="achievements-grid" class="achievements-grid" hidden></div>
+
+        <div class="summary-actions">
+          <button id="sum-retry" class="btn btn-primary">Try Again</button>
+          <button id="sum-share" class="btn btn-secondary">Share</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
