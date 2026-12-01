@@ -8,6 +8,12 @@ Browser-based exercise coaching with MediaPipe pose landmarks, rep counting and 
 
 Choose an exercise, enable the camera on localhost and move through one repetition. The feedback panel reflects the pose landmarks and the counter advances when the movement completes. The tests replay the counter logic without a webcam.
 
+<details><summary>See the live camera checks with a synthetic input</summary>
+
+![A generated test-camera frame passes the camera check while the body check waits for a pose](docs/camera-check.png)
+
+</details>
+
 ## Run locally
 
 Node 22.12+ and npm.
